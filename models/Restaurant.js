@@ -1,34 +1,34 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
-const restaurantSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
-    trim: true,
-    minlength: 2,
-  },
-  category: {
-    type: String,
-    required: true,
-    enum: ["Khmer", "Chinese", "Fast-food", "Drink", "other"],
-  },
-  address: {
-    type: String,
-    required: true,
-  },
-  phone: {
-    String,
-  },
-  // set by the server, not the client
-  rating: {
-    type: Number,
-    min: 0,
-    max: 5,
-  },
-  isOpen: {
-    type: Boolean,
-    default: true,
-  },
-});
+const RestaurantSchema = new mongoose.Schema({
+    name: {
+        type: String,
+        required: [true, "Name is required"],
+        trim: true,
+        minlength: 2,
+    },
+    category: {
+        type: String,
+        required: [true, "Category is required"],
+        enum: ["khmer", "chinese", "fast-food", "drinks", "other"],
+    },
+    address: {
+        type: String,
+        required: [true, "Address is required"],
+    },
+    phone: {
+        type: String,
+    },
+    rating: {
+        type: Number,
+        min: 0,
+        max: 5,
+        default: 0,
+    },
+    isOpen: {
+        type: Boolean,
+        default: true,
+    },
+}, { timestamps: true })
 
-module.exports = mongoose.model('Restaurant', restaurantSchema);
+export default mongoose.model("Restaurant", RestaurantSchema);

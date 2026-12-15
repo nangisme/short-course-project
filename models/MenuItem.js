@@ -1,10 +1,9 @@
-// TODO: write the schema and model for MenuItem.
 import mongoose from "mongoose";
-import Restaurant from "./Restaurant";
 
 const MenuItemSchema = new mongoose.Schema({
     name: {
         type: String,
+        required: [true, "Name is required"],
         trim: true,
     },
     description: {
@@ -12,13 +11,18 @@ const MenuItemSchema = new mongoose.Schema({
     },
     price: {
         type: Number,
-        min: 0.5,
+        required: [true, "Price is required"],
+        min: [0.5, "Price must be at least 0.5"],
     },
-    Restaurant: {
+    restaurant: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Restaurant",
+        required: [true, "Restaurant is required"],
+    },
+    isAvailable: {
         type: Boolean,
         default: true,
-    }
-})
+    },
+}, { timestamps: true })
 
-module.exports = mongoose.model('MenuItem', MenuItemSchema);
-// See Part 2 (Data models) on the assignment page.
+export default mongoose.model("MenuItem", MenuItemSchema);
