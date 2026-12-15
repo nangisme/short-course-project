@@ -1,25 +1,25 @@
-// TODO: write the schema and model for Review.
 import mongoose from "mongoose";
-import Restaurant from "./Restaurant";
 
-const ReviewShema = new mongoose.Schema({
-    Restaurant: {
-        type: Object,
-        ref: Restaurant,
+const ReviewSchema = new mongoose.Schema({
+    restaurant: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "Restaurant",
+        required: [true, "Restaurant is required"],
     },
-    constomerName: {
+    customerName: {
         type: String,
+        required: [true, "Customer name is required"],
     },
-    Rating: {
+    rating: {
         type: Number,
-        min: 1,
-        max: 5,
+        required: [true, "Rating is required"],
+        min: [1, "Rating must be from 1 to 5"],
+        max: [5, "Rating must be from 1 to 5"],
     },
     comment: {
         type: String,
         maxlength: 500,
-    }
-})
+    },
+}, { timestamps: true })
 
-module.exports = mongoose.model('Review', ReviewShema);
-// See Part 2 (Data models) on the assignment page.
+export default mongoose.model("Review", ReviewSchema);

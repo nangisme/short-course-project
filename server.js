@@ -2,6 +2,9 @@ import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
 import mongoose from 'mongoose';
+import logger from './middleware/logger.js';
+import errorHandler, { notFound } from './middleware/errorHandler.js';
+import restaurantRoutes from './routes/restaurantRoutes.js';
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -9,16 +12,19 @@ const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
-// TODO: add your logger middleware
+app.use(logger);
 
 // Test route
 app.get('/api/health', (req, res) => {
   res.json({ success: true, data: 'API is running' });
 });
 
-// TODO: import your routers from ./routes and use them here
-// TODO: add the "Route not found" handler
-// TODO: add your error handler (it must be last)
+app.use('/api/restaurants', restaurantRoutes);
+
+// TODO: add the other routers (menu items, orders, reviews, drivers)
+
+app.use(notFound);
+app.use(errorHandler); // must be last
 
 // Connect to MongoDB, then start the server
 try {
