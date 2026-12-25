@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const DriverSchema = new mongoose.Schema({
     name: {
@@ -21,5 +22,7 @@ const DriverSchema = new mongoose.Schema({
         default: true,
     },
 }, { timestamps: true })
+
+DriverSchema.plugin(mongoosePaginate);
 
 export default mongoose.model("Driver", DriverSchema);

@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const ReviewSchema = new mongoose.Schema({
     restaurant: {
@@ -21,5 +22,7 @@ const ReviewSchema = new mongoose.Schema({
         maxlength: 500,
     },
 }, { timestamps: true })
+
+ReviewSchema.plugin(mongoosePaginate);
 
 export default mongoose.model("Review", ReviewSchema);

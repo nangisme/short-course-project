@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const MenuItemSchema = new mongoose.Schema({
     name: {
@@ -24,5 +25,7 @@ const MenuItemSchema = new mongoose.Schema({
         default: true,
     },
 }, { timestamps: true })
+
+MenuItemSchema.plugin(mongoosePaginate);
 
 export default mongoose.model("MenuItem", MenuItemSchema);

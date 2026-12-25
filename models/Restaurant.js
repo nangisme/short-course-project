@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 const RestaurantSchema = new mongoose.Schema({
     name: {
@@ -30,5 +31,7 @@ const RestaurantSchema = new mongoose.Schema({
         default: true,
     },
 }, { timestamps: true })
+
+RestaurantSchema.plugin(mongoosePaginate);
 
 export default mongoose.model("Restaurant", RestaurantSchema);

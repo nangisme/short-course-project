@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import mongoosePaginate from "mongoose-paginate-v2";
 
 // saved inside the order, so no _id
 const OrderItemSchema = new mongoose.Schema({
@@ -65,5 +66,7 @@ const OrderSchema = new mongoose.Schema({
 OrderSchema.pre("validate", function () {
     this.total = Math.round(this.items.reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 0), 0) * 100) / 100;
 })
+
+OrderSchema.plugin(mongoosePaginate);
 
 export default mongoose.model("Order", OrderSchema);

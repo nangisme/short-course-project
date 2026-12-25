@@ -2,33 +2,22 @@ import Restaurant from "../models/Restaurant.js";
 import Review from "../models/Review.js";
 import Order from "../models/Order.js";
 import MenuItem from "../models/MenuItem.js";
-
-// Throw an error with a status. The global error handler sends it.
-const fail = (status, message) => {
-    const error = new Error(message);
-    error.status = status;
-    return error;
-};
+import { fail } from "../middleware/errorHandler.js";
+import { sendPage } from "../middleware/paginate.js";
 
 const checkId = (id) => {
     if (!/^[0-9a-fA-F]{24}$/.test(id)) throw fail(400, "Invalid id");
 };
 
+const CATEGORIES = Restaurant.schema.path("category").enumValues;
 const SORTS = ["rating", "-rating", "name", "-name"];
 
 // 1. GET /api/restaurants
 export const getRestaurants = async (req, res) => {
-    const page = req.query.page === undefined ? 1 : Number(req.query.page);
-    const limit = req.query.limit === undefined ? 10 : Number(req.query.limit);
-    if (!Number.isInteger(page) || page < 1) throw fail(400, "Page must be 1 or more");
-    if (!Number.isInteger(limit) || limit < 1 || limit > 100) throw fail(400, "Limit must be between 1 and 100");
-
     const filter = {};
-
     const { category, search, sort = "-createdAt" } = req.query;
     if (category !== undefined) {
-        const categories = Restaurant.schema.path("category").enumValues;
-        if (!categories.includes(category)) throw fail(400, `Category must be one of: ${categories.join(", ")}`);
+        if (!CATEGORIES.includes(category)) throw fail(400, `Category must be one of: ${CATEGORIES.join(", ")}`);
         filter.category = category;
     }
     if (search) {
@@ -37,17 +26,7 @@ export const getRestaurants = async (req, res) => {
     }
     if (sort !== "-createdAt" && !SORTS.includes(sort)) throw fail(400, `Sort must be one of: ${SORTS.join(", ")}`);
 
-    const [restaurants, total] = await Promise.all([
-        Restaurant.find(filter).sort(sort).skip((page - 1) * limit).limit(limit),
-        Restaurant.countDocuments(filter),
-    ]);
-    const totalPages = Math.ceil(total / limit);
-
-    res.json({
-        success: true,
-        data: restaurants,
-        pagination: { page, limit, total, totalPages, hasNextPage: page < totalPages, hasPrevPage: page > 1 },
-    });
+    await sendPage(req, res, Restaurant, filter, sort);
 };
 
 // 2. GET /api/restaurants/:id

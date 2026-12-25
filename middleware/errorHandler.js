@@ -1,3 +1,10 @@
+// Make an error that carries an HTTP status: "throw fail(404, 'Not found')"
+export const fail = (status, message) => {
+    const error = new Error(message);
+    error.status = status;
+    return error;
+};
+
 // Unknown route
 export const notFound = (req, res) => {
     res.status(404).json({ success: false, error: "Route not found" });
