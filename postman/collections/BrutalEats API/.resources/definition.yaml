@@ -1,0 +1,11 @@
+$kind: collection
+description: "All 25 endpoints of the BrutalEats assignment. Run the folders from top to bottom: each Create request saves the new id for the requests after it. Names start with the endpoint number on the assignment page."
+variables:
+  baseUrl: http://localhost:3000
+  restaurantId: ""
+  menuItemId: ""
+  orderId: ""
+  secondOrderId: ""
+  reviewId: ""
+  driverId: ""
+  driverPhone: ""

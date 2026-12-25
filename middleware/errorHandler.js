@@ -1,27 +1,32 @@
-// Make an error that carries an HTTP status: "throw fail(404, 'Not found')"
-export const fail = (status, message) => {
-    const error = new Error(message);
-    error.status = status;
-    return error;
-};
+// An error with a status code. Controllers throw it, the handler below sends it.
+export class HttpError extends Error {
+  constructor(status, message) {
+    super(message);
+    this.status = status;
+  }
+}
 
-// Unknown route
 export const notFound = (req, res) => {
-    res.status(404).json({ success: false, error: "Route not found" });
+  res.status(404).json({ success: false, error: 'Route not found' });
 };
 
-// One error handler for the whole API. It must be the last middleware.
-const errorHandler = (err, req, res, next) => {
-    let status = err.status || 500;
-
-    // Schema validation error, or a value that cannot be cast
-    if (err.name === "ValidationError" || err.name === "CastError") status = 400;
-
-    // Unexpected errors: do not show details to the client
-    const message = status === 500 ? "Server error" : err.message;
-    if (status === 500) console.error(err);
-
-    res.status(status).json({ success: false, error: message });
+const toResponse = (err) => {
+  if (err.name === 'ValidationError') return [400, err.message];
+  if (err.name === 'CastError') return [400, `Invalid ${err.path === '_id' ? 'id' : err.path}`];
+  if (err.code === 11000) {
+    const field = Object.keys(err.keyPattern || {})[0] || 'value';
+    return [400, `${field[0].toUpperCase()}${field.slice(1)} already exists`];
+  }
+  if (err.type === 'entity.parse.failed') return [400, 'Invalid JSON'];
+  if (err.status >= 400 && err.status < 500) return [err.status, err.message];
+  return [500, 'Internal server error'];
 };
 
-export default errorHandler;
+// Express knows this is an error handler because it has 4 parameters
+export const errorHandler = (err, req, res, next) => {
+  if (res.headersSent) return next(err);
+
+  const [status, message] = toResponse(err);
+  if (status === 500) console.error(err);
+  res.status(status).json({ success: false, error: message });
+};

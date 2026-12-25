@@ -1,0 +1,11 @@
+$kind: http-request
+name: "Example: no restaurant has this id (404)"
+url: "{{baseUrl}}/api/restaurants/66a1f0c2a4b3c2d1e0f09999"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 404', () => pm.response.to.have.status(404));
+      pm.test('success is false, with an error message', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.be.a('string'); });
+    language: text/javascript
+order: 2000

@@ -1,0 +1,21 @@
+$kind: http-request
+url: "{{baseUrl}}/api/restaurants/{{restaurantId}}/reviews"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerName": "Dara",
+      "rating": 5,
+      "comment": "Fast delivery and good food"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+      if (pm.response.code === 201) pm.collectionVariables.set('reviewId', pm.response.json().data._id);
+    language: text/javascript
+order: 1000

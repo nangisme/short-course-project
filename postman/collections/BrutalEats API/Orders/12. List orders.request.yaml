@@ -1,0 +1,13 @@
+$kind: http-request
+url: "{{baseUrl}}/api/orders?status=pending"
+method: GET
+queryParams:
+  status: pending
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+      pm.test('data is a list, with pagination', () => { const body = pm.response.json(); pm.expect(body.data).to.be.an('array'); pm.expect(body.pagination).to.have.all.keys('page', 'limit', 'total', 'totalPages', 'hasNextPage', 'hasPrevPage'); });
+    language: text/javascript
+order: 2000

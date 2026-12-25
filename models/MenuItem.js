@@ -1,31 +1,26 @@
-import mongoose from "mongoose";
-import mongoosePaginate from "mongoose-paginate-v2";
+import mongoose from 'mongoose';
 
-const MenuItemSchema = new mongoose.Schema({
-    name: {
-        type: String,
-        required: [true, "Name is required"],
-        trim: true,
-    },
-    description: {
-        type: String,
-    },
+const menuItemSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: [true, 'Name is required'], trim: true },
+    description: { type: String, trim: true },
     price: {
-        type: Number,
-        required: [true, "Price is required"],
-        min: [0.5, "Price must be at least 0.5"],
+      type: Number,
+      required: [true, 'Price is required'],
+      min: [0.5, 'Price must be at least 0.5'],
     },
     restaurant: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Restaurant",
-        required: [true, "Restaurant is required"],
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Restaurant',
+      required: [true, 'Restaurant is required'],
     },
     isAvailable: {
-        type: Boolean,
-        default: true,
+      type: Boolean,
+      default: true,
+      required: [true, 'isAvailable must be true or false'],
     },
-}, { timestamps: true })
+  },
+  { timestamps: true },
+);
 
-MenuItemSchema.plugin(mongoosePaginate);
-
-export default mongoose.model("MenuItem", MenuItemSchema);
+export default mongoose.model('MenuItem', menuItemSchema);

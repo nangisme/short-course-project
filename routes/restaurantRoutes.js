@@ -1,21 +1,25 @@
-import { Router } from "express";
+import { Router } from 'express';
 import {
-    getRestaurants,
-    getRestaurant,
-    createRestaurant,
-    replaceRestaurant,
-    deleteRestaurant,
-} from "../controllers/restaurantController.js";
-import { getRestaurantReviews, createReview } from "../controllers/reviewController.js";
+  createRestaurant,
+  deleteRestaurant,
+  getRestaurant,
+  getRestaurants,
+  replaceRestaurant,
+} from '../controllers/restaurantController.js';
+import { validateId } from '../middleware/validateId.js';
+import { restaurantReviewRoutes } from './reviewRoutes.js';
 
 const router = Router();
 
-router.get("/", getRestaurants);
-router.post("/", createRestaurant);
-router.get("/:id", getRestaurant);
-router.put("/:id", replaceRestaurant);
-router.delete("/:id", deleteRestaurant);
-router.get("/:id/reviews", getRestaurantReviews);  // 16. reviews of a restaurant
-router.post("/:id/reviews", createReview);         // 17. write a review
+router.param('id', validateId);
+router.param('restaurantId', validateId);
+
+router.get('/', getRestaurants);
+router.post('/', createRestaurant);
+router.get('/:id', getRestaurant);
+router.put('/:id', replaceRestaurant);
+router.delete('/:id', deleteRestaurant);
+
+router.use('/:restaurantId/reviews', restaurantReviewRoutes);
 
 export default router;

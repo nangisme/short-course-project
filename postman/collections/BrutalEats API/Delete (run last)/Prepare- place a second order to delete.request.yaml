@@ -1,0 +1,28 @@
+$kind: http-request
+name: "Prepare: place a second order to delete"
+url: "{{baseUrl}}/api/orders"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "customerName": "Sokha",
+      "customerPhone": "098765432",
+      "restaurant": "{{restaurantId}}",
+      "items": [
+        {
+          "menuItem": "{{menuItemId}}",
+          "quantity": 2
+        }
+      ]
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+      if (pm.response.code === 201) pm.collectionVariables.set('secondOrderId', pm.response.json().data._id);
+    language: text/javascript
+order: 2000

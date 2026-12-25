@@ -1,86 +1,70 @@
-// Review controller. Part 7, endpoints 16-20.
-// Errors: we "throw fail(status, message)"; the global error handler sends them.
+import Restaurant from '../models/Restaurant.js';
+import Review from '../models/Review.js';
+import { HttpError } from '../middleware/errorHandler.js';
+import { paginate, pick, readEnum, readNumber, withoutUndefined } from '../utils/query.js';
 
-import Restaurant from "../models/Restaurant.js";
-import Review from "../models/Review.js";
-import { fail } from "../middleware/errorHandler.js";
-import { sendPage } from "../middleware/paginate.js";
-
-const checkId = (id, label = "id") => {
-    if (!/^[0-9a-fA-F]{24}$/.test(id)) throw fail(400, `Invalid ${label}`);
+const checkRestaurantExists = async (id) => {
+  if (!(await Restaurant.exists({ _id: id }))) throw new HttpError(404, 'Restaurant not found');
 };
 
-// The restaurant rating is the average of its reviews (1 decimal), or 0 if none.
-// Called after every create, change and delete of a review.
+// Run this after a review is created, changed or deleted
 const updateRestaurantRating = async (restaurantId) => {
-    const [stats] = await Review.aggregate([
-        { $match: { restaurant: restaurantId } },
-        { $group: { _id: null, average: { $avg: "$rating" } } },
-    ]);
-    const rating = stats ? Math.round(stats.average * 10) / 10 : 0;
-    await Restaurant.findByIdAndUpdate(restaurantId, { rating });
+  const [result] = await Review.aggregate([
+    { $match: { restaurant: restaurantId } },
+    { $group: { _id: null, average: { $avg: '$rating' } } },
+  ]);
+  const rating = result ? Math.round(result.average * 10) / 10 : 0;
+  await Restaurant.updateOne({ _id: restaurantId }, { rating });
 };
 
-// 16. GET /api/restaurants/:id/reviews?page=1&limit=10
-export const getRestaurantReviews = async (req, res) => {
-    checkId(req.params.id, "restaurant id");
-    if (!(await Restaurant.exists({ _id: req.params.id }))) throw fail(404, "Restaurant not found");
-    await sendPage(req, res, Review, { restaurant: req.params.id });
+// 16. GET /api/restaurants/:restaurantId/reviews
+export const getReviews = async (req, res) => {
+  const { restaurantId } = req.params;
+  const rating = readNumber(req.query, 'rating');
+  if (rating < 1 || rating > 5) throw new HttpError(400, 'Rating must be from 1 to 5');
+  const sort = readEnum(req.query, 'sort', ['rating', '-rating']);
+  await checkRestaurantExists(restaurantId);
+
+  const filter = withoutUndefined({ restaurant: restaurantId, rating });
+  res.json({ success: true, ...(await paginate(Review, filter, req.query, { sort })) });
 };
 
-// 17. POST /api/restaurants/:id/reviews
-// Body: { customerName, rating, comment }
+// 17. POST /api/restaurants/:restaurantId/reviews
 export const createReview = async (req, res) => {
-    checkId(req.params.id, "restaurant id");
-    const restaurant = await Restaurant.findById(req.params.id);
-    if (!restaurant) throw fail(404, "Restaurant not found");
+  const { restaurantId } = req.params;
+  await checkRestaurantExists(restaurantId);
 
-    const { customerName, rating, comment } = req.body || {};
-    const review = await Review.create({ restaurant: restaurant._id, customerName, rating, comment });
-    await updateRestaurantRating(restaurant._id);
-
-    res.status(201).json({ success: true, data: review });
+  const review = await Review.create({
+    ...pick(req.body, ['customerName', 'rating', 'comment']),
+    restaurant: restaurantId,
+  });
+  await updateRestaurantRating(review.restaurant);
+  res.status(201).json({ success: true, data: review });
 };
 
 // 18. GET /api/reviews/:id
 export const getReview = async (req, res) => {
-    checkId(req.params.id);
-    const review = await Review.findById(req.params.id).populate("restaurant", "name category");
-    if (!review) throw fail(404, "Review not found");
-    res.json({ success: true, data: review });
+  const review = await Review.findById(req.params.id).populate('restaurant', 'name');
+  if (!review) throw new HttpError(404, 'Review not found');
+  res.json({ success: true, data: review });
 };
 
 // 19. PATCH /api/reviews/:id
-// Body: any of { rating, comment }
 export const updateReview = async (req, res) => {
-    checkId(req.params.id);
-    const body = req.body || {};
-    const allowed = ["rating", "comment"];
+  const review = await Review.findById(req.params.id);
+  if (!review) throw new HttpError(404, 'Review not found');
 
-    const changes = {};
-    for (const field of allowed) {
-        if (body[field] !== undefined) changes[field] = body[field];
-    }
-    if (Object.keys(changes).length === 0) throw fail(400, `Send at least one of: ${allowed.join(", ")}`);
-
-    const review = await Review.findById(req.params.id);
-    if (!review) throw fail(404, "Review not found");
-
-    review.set(changes);
-    await review.save();
-    await updateRestaurantRating(review.restaurant);
-
-    res.json({ success: true, data: review });
+  review.set(pick(req.body, ['rating', 'comment']));
+  await review.save();
+  await updateRestaurantRating(review.restaurant);
+  res.json({ success: true, data: review });
 };
 
 // 20. DELETE /api/reviews/:id
 export const deleteReview = async (req, res) => {
-    checkId(req.params.id);
-    const review = await Review.findById(req.params.id);
-    if (!review) throw fail(404, "Review not found");
+  const review = await Review.findByIdAndDelete(req.params.id);
+  if (!review) throw new HttpError(404, 'Review not found');
 
-    await review.deleteOne();
-    await updateRestaurantRating(review.restaurant);
-
-    res.json({ success: true, message: "Review deleted" });
+  await updateRestaurantRating(review.restaurant);
+  res.json({ success: true, message: 'Review deleted' });
 };

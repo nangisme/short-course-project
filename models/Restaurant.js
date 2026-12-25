@@ -1,37 +1,27 @@
-import mongoose from "mongoose";
-import mongoosePaginate from "mongoose-paginate-v2";
+import mongoose from 'mongoose';
 
-const RestaurantSchema = new mongoose.Schema({
+export const CATEGORIES = ['khmer', 'chinese', 'fast-food', 'drinks', 'other'];
+
+const restaurantSchema = new mongoose.Schema(
+  {
     name: {
-        type: String,
-        required: [true, "Name is required"],
-        trim: true,
-        minlength: 2,
+      type: String,
+      required: [true, 'Name is required'],
+      trim: true,
+      minlength: [2, 'Name must be at least 2 characters'],
     },
     category: {
-        type: String,
-        required: [true, "Category is required"],
-        enum: ["khmer", "chinese", "fast-food", "drinks", "other"],
+      type: String,
+      required: [true, 'Category is required'],
+      enum: { values: CATEGORIES, message: 'Invalid category' },
     },
-    address: {
-        type: String,
-        required: [true, "Address is required"],
-    },
-    phone: {
-        type: String,
-    },
-    rating: {
-        type: Number,
-        min: 0,
-        max: 5,
-        default: 0,
-    },
-    isOpen: {
-        type: Boolean,
-        default: true,
-    },
-}, { timestamps: true })
+    address: { type: String, required: [true, 'Address is required'], trim: true },
+    phone: { type: String, trim: true },
+    // Set by the server from the reviews, never by the client
+    rating: { type: Number, default: 0, min: 0, max: 5 },
+    isOpen: { type: Boolean, default: true, required: [true, 'isOpen must be true or false'] },
+  },
+  { timestamps: true },
+);
 
-RestaurantSchema.plugin(mongoosePaginate);
-
-export default mongoose.model("Restaurant", RestaurantSchema);
+export default mongoose.model('Restaurant', restaurantSchema);

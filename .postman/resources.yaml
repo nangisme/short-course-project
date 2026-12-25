@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: 51dfbe19-e029-4bdc-8a67-f6d5f984e7a7
+
+cloudResources:
+  collections:
+    ../postman/collections/BrutalEats API: 56be44d0-9358-48f2-aeee-f14b1dd72f38
+
+# All resources in the `postman/` folder are automatically registered in Local View.
+# Point to additional files outside the `postman/` folder to register them individually. Example:
+#localResources:
+#  collections:
+#    - ../tests/E2E Test Collection/

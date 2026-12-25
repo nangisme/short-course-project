@@ -1,72 +1,55 @@
-import mongoose from "mongoose";
-import mongoosePaginate from "mongoose-paginate-v2";
+import mongoose from 'mongoose';
 
-// saved inside the order, so no _id
-const OrderItemSchema = new mongoose.Schema({
+export const STATUSES = ['pending', 'preparing', 'delivered', 'cancelled'];
+
+// Orders that are not finished yet
+export const ACTIVE_STATUSES = ['pending', 'preparing'];
+
+// Embedded in the order. name and price are copies from the menu.
+const orderItemSchema = new mongoose.Schema(
+  {
     menuItem: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "MenuItem",
-        required: [true, "Menu item is required"],
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'MenuItem',
+      required: [true, 'Menu item is required'],
     },
-    name: {
-        type: String,
-        required: [true, "Name is required"],
-    },
-    price: {
-        type: Number,
-        required: [true, "Price is required"],
-    },
+    name: { type: String, required: [true, 'Name is required'] },
+    price: { type: Number, required: [true, 'Price is required'] },
     quantity: {
-        type: Number,
-        required: [true, "Quantity is required"],
-        min: [1, "Quantity must be a whole number"],
-        validate: {
-            validator: Number.isInteger,
-            message: "Quantity must be a whole number",
-        },
+      type: Number,
+      required: [true, 'Quantity is required'],
+      min: [1, 'Quantity must be at least 1'],
+      validate: { validator: Number.isInteger, message: 'Quantity must be a whole number' },
     },
-}, { _id: false })
+  },
+  { _id: false },
+);
 
-const OrderSchema = new mongoose.Schema({
-    customerName: {
-        type: String,
-        required: [true, "Customer name is required"],
-    },
-    customerPhone: {
-        type: String,
-        required: [true, "Customer phone is required"],
-    },
+const orderSchema = new mongoose.Schema(
+  {
+    customerName: { type: String, required: [true, 'Customer name is required'], trim: true },
+    customerPhone: { type: String, required: [true, 'Customer phone is required'], trim: true },
     restaurant: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Restaurant",
-        required: [true, "Restaurant is required"],
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Restaurant',
+      required: [true, 'Restaurant is required'],
     },
-    driver: {
-        type: mongoose.Schema.Types.ObjectId,
-        ref: "Driver",
-    },
+    driver: { type: mongoose.Schema.Types.ObjectId, ref: 'Driver' },
     items: {
-        type: [OrderItemSchema],
-        validate: {
-            validator: (items) => items.length >= 1,
-            message: "Order needs at least one item",
-        },
+      type: [orderItemSchema],
+      validate: {
+        validator: (items) => items.length > 0,
+        message: 'Order needs at least one item',
+      },
     },
-    // set by the server
-    total: {
-        type: Number,
-    },
+    total: { type: Number, required: [true, 'Total is required'] },
     status: {
-        type: String,
-        enum: ["pending", "preparing", "delivered", "cancelled"],
-        default: "pending",
+      type: String,
+      enum: { values: STATUSES, message: 'Invalid status' },
+      default: 'pending',
     },
-}, { timestamps: true })
+  },
+  { timestamps: true },
+);
 
-OrderSchema.pre("validate", function () {
-    this.total = Math.round(this.items.reduce((sum, i) => sum + (i.price || 0) * (i.quantity || 0), 0) * 100) / 100;
-})
-
-OrderSchema.plugin(mongoosePaginate);
-
-export default mongoose.model("Order", OrderSchema);
+export default mongoose.model('Order', orderSchema);

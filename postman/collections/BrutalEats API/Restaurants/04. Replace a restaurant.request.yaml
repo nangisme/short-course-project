@@ -1,0 +1,22 @@
+$kind: http-request
+url: "{{baseUrl}}/api/restaurants/{{restaurantId}}"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Phnom Penh Kitchen",
+      "category": "khmer",
+      "address": "St. 51, Phnom Penh",
+      "phone": "012345678",
+      "isOpen": true
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+    language: text/javascript
+order: 4000

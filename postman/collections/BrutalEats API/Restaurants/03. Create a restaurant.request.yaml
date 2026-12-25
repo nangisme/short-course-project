@@ -1,0 +1,23 @@
+$kind: http-request
+url: "{{baseUrl}}/api/restaurants"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "name": "Phnom Penh Kitchen",
+      "category": "khmer",
+      "address": "St. 240, Phnom Penh",
+      "phone": "012345678"
+    }
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 201', () => pm.response.to.have.status(201));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+      if (pm.response.code === 201) pm.collectionVariables.set('restaurantId', pm.response.json().data._id);
+      pm.test('New restaurant has rating 0', () => { const data = pm.response.json().data; pm.expect(data.rating).to.eql(0); });
+    language: text/javascript
+order: 1000

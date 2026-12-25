@@ -1,0 +1,11 @@
+$kind: http-request
+url: "{{baseUrl}}/api/menu-items/{{menuItemId}}"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 200', () => pm.response.to.have.status(200));
+      pm.test('success is true', () => pm.expect(pm.response.json().success).to.eql(true));
+      pm.test('restaurant is populated', () => { const data = pm.response.json().data; pm.expect(data.restaurant.name).to.be.a("string"); });
+    language: text/javascript
+order: 3000

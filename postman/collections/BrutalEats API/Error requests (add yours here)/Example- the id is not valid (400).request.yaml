@@ -1,0 +1,11 @@
+$kind: http-request
+name: "Example: the id is not valid (400)"
+url: "{{baseUrl}}/api/restaurants/abc"
+method: GET
+scripts:
+  - type: afterResponse
+    code: |-
+      pm.test('Status is 400', () => pm.response.to.have.status(400));
+      pm.test('success is false, with an error message', () => { const body = pm.response.json(); pm.expect(body.success).to.eql(false); pm.expect(body.error).to.be.a('string'); });
+    language: text/javascript
+order: 1000
